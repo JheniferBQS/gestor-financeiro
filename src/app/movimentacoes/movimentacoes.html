@@ -1,0 +1,110 @@
+<div class="container">
+  <h1>Gestor Financeiro Pessoal</h1>
+  <p>Organize suas receitas e despesas.</p>
+
+  <section class="resumo">
+    <div>
+      <h3>Receitas</h3>
+      <p>{{ receitas | currency:'BRL' }}</p>
+    </div>
+
+    <div>
+      <h3>Despesas</h3>
+      <p>{{ despesas | currency:'BRL' }}</p>
+    </div>
+
+    <div>
+      <h3>Saldo</h3>
+      <p>{{ saldo | currency:'BRL' }}</p>
+    </div>
+  </section>
+
+  <section class="grafico">
+    <h2>Movimentações por categoria</h2>
+
+    <div class="pizza" [style.background]="graficoCategorias"></div>
+
+    <div class="legenda">
+      @for (item of resumoCategorias; track item.categoria) {
+      <p>
+        <span class="cor-legenda" [style.background]="item.cor"></span>
+
+        {{ item.categoria }}:
+        {{ item.valor | currency:'BRL' }}
+      </p>
+      } @empty {
+      <p>Nenhuma movimentação cadastrada.</p>
+      }
+    </div>
+  </section>
+
+  <section class="formulario">
+    <h2>Nova movimentação</h2>
+
+
+    <form #formulario="ngForm" (ngSubmit)="adicionar(formulario)">
+      <label>Tipo</label>
+      <select name="tipo" [(ngModel)]="novaMovimentacao.tipo">
+        <option value="entrada">Receita</option>
+        <option value="saida">Despesa</option>
+      </select>
+
+      <label>Descrição</label>
+      <input type="text" name="descricao" [(ngModel)]="novaMovimentacao.descricao" required />
+
+      <label>Categoria</label>
+      <input type="text" name="categoria" [(ngModel)]="novaMovimentacao.categoria" required />
+
+      <label>Valor</label>
+      <input type="number" name="valor" [(ngModel)]="novaMovimentacao.valor" min="0.01" step="0.01" required />
+
+      <label>Data</label>
+      <input type="date" name="data" [(ngModel)]="novaMovimentacao.data" required />
+
+      <button type="submit">
+        {{ editandoId ? 'Salvar alterações' : 'Cadastrar' }}
+      </button>
+    </form>
+
+  </section>
+
+  <section class="lista">
+    <h2>Movimentações</h2>
+
+    <label>Filtrar por tipo:</label>
+    <select [(ngModel)]="filtroTipo" name="filtroTipo">
+      <option value="todos">Todas</option>
+      <option value="entrada">Receitas</option>
+      <option value="saida">Despesas</option>
+    </select>
+
+    @for (movimentacao of movimentacoes; track movimentacao._id) {
+    @if (filtroTipo === 'todos' || filtroTipo === movimentacao.tipo) {
+    <div class="movimentacao" [class.receita]="movimentacao.tipo === 'entrada'"
+      [class.despesa]="movimentacao.tipo === 'saida'">
+      <div>
+        <strong>{{ movimentacao.descricao }}</strong>
+        <p>
+          {{ movimentacao.categoria }}
+          | {{ movimentacao.data | date:'dd/MM/yyyy' }}
+        </p>
+      </div>
+
+      <span>
+        {{ movimentacao.valor | currency:'BRL' }}
+      </span>
+
+      <button type="button" (click)="editar(movimentacao)">
+        Editar
+      </button>
+
+      <button type="button" (click)="remover(movimentacao._id!)">
+        Excluir
+      </button>
+    </div>
+    }
+    } @empty {
+    <p>Nenhuma movimentação cadastrada.</p>
+    }
+  </section>
+</div>
